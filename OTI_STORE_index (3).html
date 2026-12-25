@@ -1,0 +1,973 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>OTI STORE | Shop Online</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+        }
+        .hero {
+            background: linear-gradient(120deg, #101828, #263b59);
+        }
+        .product {
+            transition: .3s;
+        }
+        .product:hover {
+            transform: translateY(-6px);
+        }
+        .sale {
+            background: linear-gradient(90deg, #ff6b35, #ff9f1c);
+        }
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <nav class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+        <h1 class="text-2xl font-black text-blue-700">
+            OTI<span class="text-orange-500">STORE</span>
+        </h1>
+
+        <div class="hidden md:flex gap-8 text-gray-700 font-medium">
+            <a href="#home" class="hover:text-blue-600">Home</a>
+            <a href="#products" class="hover:text-blue-600">Products</a>
+            <a href="#categories" class="hover:text-blue-600">Categories</a>
+            <a href="#contact" class="hover:text-blue-600">Contact</a>
+            <a href="#sellerPortal" class="hover:text-blue-600">Sell on OTI</a>
+            <button type="button" onclick="openMessages()" class="hover:text-blue-600">Messages</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="googleHeaderButton" type="button" onclick="sellerGoogleSignIn()" class="border border-gray-300 bg-white text-gray-800 px-3 py-2 rounded-lg font-bold text-sm hover:bg-gray-50">
+                <span class="font-black text-blue-600">G</span> Google Login
+            </button>
+            <button id="accountButton" onclick="openSellerPortal()" class="bg-orange-500 text-white px-4 py-2 rounded-lg font-bold text-sm">Seller Account</button>
+            <button onclick="showCart()" class="relative text-2xl">
+                🛒
+                <span id="cartCount"
+                class="absolute -top-2 -right-3 bg-orange-500 text-white text-xs rounded-full px-2">0</span>
+            </button>
+            <button class="md:hidden text-2xl" onclick="toggleMenu()">☰</button>
+        </div>
+    </nav>
+
+    <div id="mobileMenu" class="hidden md:hidden px-5 pb-4 space-y-3">
+        <a href="#home" class="block">Home</a>
+        <a href="#products" class="block">Products</a>
+        <a href="#categories" class="block">Categories</a>
+        <a href="#contact" class="block">Contact</a>
+        <a href="#sellerPortal" class="block">Sell on OTI</a>
+        <button type="button" onclick="openMessages()" class="block text-left">Messages</button>
+    </div>
+</header>
+
+<!-- HERO SECTION -->
+<section id="home" class="hero text-white">
+    <div class="max-w-7xl mx-auto px-6 py-20 md:py-28 flex flex-col md:flex-row items-center gap-10">
+
+        <div class="md:w-1/2">
+            <span class="text-orange-400 font-bold uppercase tracking-widest">
+                Welcome to OTI STORE
+            </span>
+
+            <h2 class="text-4xl md:text-6xl font-black mt-5 leading-tight">
+                Shop Smart.<br>
+                Live Better.
+            </h2>
+
+            <p class="text-gray-300 mt-6 text-lg">
+                Discover quality products at amazing prices.
+                Everything you need, all in one place.
+            </p>
+
+            <a href="#products"
+            class="inline-block mt-8 bg-orange-500 hover:bg-orange-600 px-8 py-4 rounded-lg font-bold">
+                Shop Now →
+            </a>
+        </div>
+
+        <div class="md:w-1/2">
+            <img
+            src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=900"
+            class="rounded-2xl shadow-2xl w-full object-cover"
+            alt="Online shopping">
+        </div>
+    </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="bg-white py-7">
+    <div class="max-w-7xl mx-auto px-5 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div>🚚 <p class="font-bold mt-2">Fast Delivery</p></div>
+        <div>🔒 <p class="font-bold mt-2">Secure Shopping</p></div>
+        <div>⭐ <p class="font-bold mt-2">Quality Products</p></div>
+        <div>💬 <p class="font-bold mt-2">Customer Support</p></div>
+    </div>
+</section>
+
+<!-- SALE BANNER -->
+<section class="max-w-7xl mx-auto px-5 mt-12">
+    <div class="sale rounded-2xl p-8 md:p-12 text-white flex flex-col md:flex-row justify-between items-center gap-5">
+        <div>
+            <p class="font-bold uppercase tracking-widest">Special Offer</p>
+            <h2 class="text-3xl md:text-4xl font-black mt-3">
+                BIG SALE IS HERE!
+            </h2>
+            <p class="mt-3">Discover amazing deals on selected products.</p>
+        </div>
+        <a href="#products" class="bg-white text-orange-600 px-8 py-4 rounded-lg font-bold">
+            Explore Deals →
+        </a>
+    </div>
+</section>
+
+
+<!-- SELLER PORTAL -->
+<section id="sellerPortal" class="bg-blue-50 py-14 px-5">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+            <p class="text-orange-600 font-bold uppercase tracking-widest">Become a seller</p>
+            <h2 class="text-3xl md:text-4xl font-black text-gray-900 mt-2">Sell your goods on OTI STORE</h2>
+            <p class="text-gray-600 mt-3">Create an account, add your product details and submit your listing for review.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+            <div id="sellerSignedOut">
+                <h3 class="text-xl font-black">Seller sign in / create account</h3>
+                <p class="text-gray-500 text-sm mt-2">Use your email and a password. You need to sign in before posting a product.</p>
+                <form id="authForm" class="grid md:grid-cols-2 gap-4 mt-6">
+                    <label class="text-sm font-semibold">Email address
+                        <input id="sellerEmail" type="email" required autocomplete="email" class="mt-2 w-full border rounded-lg p-3 font-normal">
+                    </label>
+                    <label class="text-sm font-semibold">Password
+                        <input id="sellerPassword" type="password" minlength="8" required autocomplete="current-password" class="mt-2 w-full border rounded-lg p-3 font-normal">
+                    </label>
+                    <div class="md:col-span-2 flex flex-wrap gap-3">
+                        <button type="button" onclick="sellerSignIn()" class="bg-blue-700 text-white rounded-lg px-6 py-3 font-bold">Sign In</button>
+                        <button type="button" onclick="sellerSignUp()" class="bg-orange-500 text-white rounded-lg px-6 py-3 font-bold">Create Seller Account</button>
+                    </div>
+                </form>
+                <div class="mt-5">
+                    <div class="flex items-center gap-3 text-xs text-gray-400"><span class="h-px bg-gray-200 flex-1"></span><span>OR</span><span class="h-px bg-gray-200 flex-1"></span></div>
+                    <button type="button" onclick="sellerGoogleSignIn()" class="mt-4 w-full border border-gray-300 bg-white text-gray-800 rounded-lg px-6 py-3 font-bold hover:bg-gray-50 flex items-center justify-center gap-3">
+                        <span class="text-lg font-black text-blue-600">G</span> Continue with Google
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Use a strong password and an email address you control. If email confirmation is enabled, confirm your email before signing in.</p>
+            </div>
+
+            <div id="sellerSignedIn" class="hidden">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <p class="text-sm text-gray-500">Signed in as</p>
+                        <p id="sellerEmailLabel" class="font-bold break-all"></p>
+                    </div>
+                    <button onclick="sellerSignOut()" class="border rounded-lg px-4 py-2 font-semibold">Sign Out</button>
+                </div>
+                <div class="border-t my-6"></div>
+                <h3 class="text-xl font-black">Upload a product</h3>
+                <p class="text-sm text-gray-500 mt-2">Your product will appear in the shop after you publish it. OTI STORE may remove listings that break the store rules.</p>
+
+                <form id="productForm" class="grid md:grid-cols-2 gap-4 mt-6">
+                    <label class="text-sm font-semibold md:col-span-2">Product name
+                        <input id="listingName" maxlength="100" required class="mt-2 w-full border rounded-lg p-3 font-normal" placeholder="e.g. Wireless headphones">
+                    </label>
+                    <label class="text-sm font-semibold">Price (₦)
+                        <input id="listingPrice" type="number" min="1" step="0.01" required class="mt-2 w-full border rounded-lg p-3 font-normal" placeholder="35000">
+                    </label>
+                    <label class="text-sm font-semibold">Category
+                        <select id="listingCategory" required class="mt-2 w-full border rounded-lg p-3 font-normal">
+                            <option value="">Choose a category</option>
+                            <option>Electronics</option><option>Fashion</option>
+                            <option>Home & Living</option><option>Accessories</option><option>Other</option>
+                        </select>
+                    </label>
+                    <label class="text-sm font-semibold md:col-span-2">Product description
+                        <textarea id="listingDescription" maxlength="1200" required rows="4" class="mt-2 w-full border rounded-lg p-3 font-normal" placeholder="Describe the condition, features and important details."></textarea>
+                    </label>
+                    <label class="text-sm font-semibold">Seller's location (general area only)
+                        <input id="listingLocation" maxlength="120" required class="mt-2 w-full border rounded-lg p-3 font-normal" placeholder="e.g. Ikeja, Lagos">
+                    </label>
+                    <label class="text-sm font-semibold">Available quantity
+                        <input id="listingStock" type="number" min="1" step="1" required class="mt-2 w-full border rounded-lg p-3 font-normal" value="1">
+                    </label>
+                    <label class="text-sm font-semibold md:col-span-2">Product photo (JPG, PNG or WebP; max 5 MB)
+                        <input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" required class="mt-2 w-full border rounded-lg p-3 font-normal">
+                    </label>
+                    <label class="text-sm font-semibold md:col-span-2">Seller contact phone number
+                        <input id="listingPhone" type="tel" maxlength="25" required class="mt-2 w-full border rounded-lg p-3 font-normal" placeholder="e.g. +234 80...">
+                        <span class="block text-xs text-gray-500 font-normal mt-1">Use a business contact number where possible. Your number is private unless you choose to show it publicly.</span>
+                    </label>
+                    <label class="md:col-span-2 flex gap-3 items-start text-sm text-gray-700 font-normal">
+                        <input id="showPhone" type="checkbox" class="mt-1">
+                        <span>I agree to show this contact number publicly on this approved product listing so interested buyers can contact me. Leave unchecked to keep it private.</span>
+                    </label>
+                    <div class="md:col-span-2">
+                        <button id="submitListingButton" type="submit" class="bg-orange-500 hover:bg-orange-600 text-white rounded-lg px-7 py-3 font-bold">Publish Product</button>
+                    </div>
+                </form>
+                <p id="sellerMessage" role="status" class="text-sm mt-4"></p>
+                <div class="border-t my-6"></div>
+                <h3 class="font-black text-lg">My submissions</h3>
+                <div id="myListings" class="mt-3 space-y-3 text-sm text-gray-600">Sign in to view your listings.</div>
+            </div>
+        </div>
+        <p class="text-xs text-gray-500 text-center mt-5">Safety: do not enter your home address, passwords, bank details or private identity documents in a product listing. Meet buyers in a safe public place with a trusted adult if needed.</p>
+    </div>
+</section>
+
+<!-- ADMIN MODERATION: visible only to the account registered in public.oti_admins -->
+<section id="otiAdminPanel" class="hidden max-w-7xl mx-auto px-5 py-12">
+    <div class="bg-white border border-red-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-2xl font-black text-gray-900">OTI STORE Admin — Product Moderation</h2>
+        <p class="text-sm text-gray-600 mt-1">Review live listings and remove products that break the marketplace rules.</p>
+        <div id="adminProducts" class="mt-5 space-y-3">Loading listings...</div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories" class="max-w-7xl mx-auto px-5 py-16">
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-black text-gray-900">Shop By Category</h2>
+        <p class="text-gray-500 mt-2">Find what you are looking for.</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <button onclick="filterCategory('Electronics')" class="bg-white p-8 rounded-xl shadow-sm hover:shadow-lg">
+            <div class="text-4xl">📱</div>
+            <h3 class="font-bold mt-3">Electronics</h3>
+        </button>
+
+        <button onclick="filterCategory('Fashion')" class="bg-white p-8 rounded-xl shadow-sm hover:shadow-lg">
+            <div class="text-4xl">👕</div>
+            <h3 class="font-bold mt-3">Fashion</h3>
+        </button>
+
+        <button onclick="filterCategory('Home')" class="bg-white p-8 rounded-xl shadow-sm hover:shadow-lg">
+            <div class="text-4xl">🏠</div>
+            <h3 class="font-bold mt-3">Home & Living</h3>
+        </button>
+
+        <button onclick="filterCategory('Accessories')" class="bg-white p-8 rounded-xl shadow-sm hover:shadow-lg">
+            <div class="text-4xl">⌚</div>
+            <h3 class="font-bold mt-3">Accessories</h3>
+        </button>
+    </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="max-w-7xl mx-auto px-5 pb-20">
+
+    <div class="flex flex-col md:flex-row justify-between items-center gap-5 mb-10">
+        <div>
+            <h2 class="text-3xl font-black">Featured Products</h2>
+            <p class="text-gray-500 mt-2">Explore our popular collections.</p>
+        </div>
+
+        <input
+        id="search"
+        type="text"
+        placeholder="Search products..."
+        oninput="searchProducts()"
+        class="border rounded-lg px-5 py-3 w-full md:w-72 outline-none focus:border-blue-500">
+    </div>
+
+    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <p class="col-span-full text-center text-gray-500 py-10">Loading products...</p>
+    </div>
+
+    <p id="noResults" class="hidden text-center text-gray-500 mt-10">
+        No products found.
+    </p>
+</section>
+
+<!-- PRIVATE BUYER / SELLER MESSAGES -->
+<section id="messagesSection" class="hidden max-w-7xl mx-auto px-5 py-12">
+    <div class="bg-white rounded-2xl border shadow-sm p-5 md:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-black">OTI STORE Messages</h2>
+                <p class="text-sm text-gray-500 mt-1">Only the buyer and seller in a conversation can read and reply to its messages.</p>
+            </div>
+            <button type="button" onclick="closeMessages()" class="border rounded-lg px-4 py-2 font-semibold">Close</button>
+        </div>
+        <div class="grid md:grid-cols-[280px_1fr] gap-5 mt-6">
+            <aside>
+                <h3 class="font-bold mb-3">Your conversations</h3>
+                <div id="conversationList" class="space-y-2 text-sm">Sign in to see your private messages.</div>
+            </aside>
+            <div class="border rounded-xl overflow-hidden min-h-[360px] flex flex-col">
+                <div id="chatHeading" class="bg-gray-50 border-b p-4 font-bold">Choose a conversation</div>
+                <div id="chatMessages" class="p-4 space-y-3 flex-1 min-h-[250px] max-h-[420px] overflow-y-auto">
+                    <p class="text-gray-500 text-sm">Open a product and choose “Chat with seller” to start a conversation.</p>
+                </div>
+                <form id="chatForm" class="border-t p-3 flex gap-2">
+                    <input id="chatInput" maxlength="4000" autocomplete="off" disabled required placeholder="Write a message..." class="min-w-0 flex-1 border rounded-lg px-3 py-3 text-sm">
+                    <button id="chatSendButton" type="submit" disabled class="bg-blue-700 text-white rounded-lg px-5 py-3 font-bold disabled:opacity-50">Send</button>
+                </form>
+                <p id="chatStatus" class="text-xs text-gray-500 px-4 pb-3" role="status"></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="bg-blue-800 text-white py-16 px-5 text-center">
+    <h2 class="text-3xl font-black">Stay Updated!</h2>
+    <p class="mt-3 text-blue-100">Subscribe to hear about new products and special offers.</p>
+
+    <form onsubmit="subscribe(event)" class="mt-7 flex flex-col sm:flex-row justify-center gap-3 max-w-lg mx-auto">
+        <input id="email" type="email" required placeholder="Enter your email"
+        class="bg-white text-gray-900 px-5 py-3 rounded-lg flex-1 outline-none">
+        <button class="bg-orange-500 px-7 py-3 rounded-lg font-bold">
+            Subscribe
+        </button>
+    </form>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact" class="bg-gray-950 text-white py-12 px-5">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-10">
+        <div>
+            <h2 class="text-2xl font-black">OTI<span class="text-orange-500">STORE</span></h2>
+            <p class="text-gray-400 mt-4">Your trusted destination for quality products and amazing shopping experiences.</p>
+        </div>
+
+        <div>
+            <h3 class="font-bold text-lg">Quick Links</h3>
+            <div class="text-gray-400 mt-4 space-y-3">
+                <p><a href="#home">Home</a></p>
+                <p><a href="#products">Products</a></p>
+                <p><a href="#categories">Categories</a></p>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="font-bold text-lg">Contact Us</h3>
+            <p class="text-gray-400 mt-4">Email: support@otistore.com</p>
+            <p class="text-gray-400 mt-2">Nigeria 🇳🇬</p>
+        </div>
+    </div>
+
+    <div class="border-t border-gray-800 mt-10 pt-6 text-center text-gray-500">
+        © 2026 OTI STORE. All rights reserved.
+    </div>
+</footer>
+
+<!-- CART MODAL -->
+<div id="cartModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+        <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-black">Your Cart 🛒</h2>
+            <button onclick="showCart()" class="text-2xl">×</button>
+        </div>
+
+        <div id="cartItems" class="mt-6 space-y-4"></div>
+
+        <div class="border-t mt-6 pt-4">
+            <div class="flex justify-between font-bold text-xl">
+                <span>Total:</span>
+                <span id="cartTotal">₦0</span>
+            </div>
+            <button onclick="checkout()"
+            class="bg-orange-500 text-white w-full py-3 rounded-lg mt-5 font-bold">
+                Checkout
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = "https://eibmalssjoyburpaoqwk.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NuFFbHhIQ6G6RwIgq3xgPA_x4X-k0df";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    let cart = [];
+    let allProducts = [];
+    let activeCategory = "";
+    let currentSeller = null;
+    let activeConversationId = null;
+    let activeMessageChannel = null;
+    let userConversations = [];
+
+    function formatNaira(amount) {
+        return "₦" + Number(amount || 0).toLocaleString("en-NG");
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        })[character]);
+    }
+
+    function categoryMatches(productCategory, selectedCategory) {
+        const category = String(productCategory || "").trim().toLowerCase();
+        const selected = String(selectedCategory || "").trim().toLowerCase();
+        if (!selected) return true;
+        if (selected === "home") return category === "home" || category === "home & living" || category === "home and living";
+        return category === selected;
+    }
+
+    async function loadProducts() {
+        const grid = document.getElementById("productGrid");
+        grid.innerHTML = '<p class="col-span-full text-center text-gray-500 py-10">Loading products...</p>';
+
+        const { data, error } = await supabaseClient
+            .from("products")
+            .select("id, seller_id, name, description, price, image_url, category, stock, seller_location")
+            .eq("is_active", true)
+            .eq("status", "approved")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error(error);
+            grid.innerHTML = '<p class="col-span-full text-center text-red-600 py-10">Products could not load. Please refresh and try again.</p>';
+            return;
+        }
+
+        allProducts = data || [];
+        const { data: contacts } = await supabaseClient
+            .from("product_contacts")
+            .select("product_id, phone")
+            .eq("contact_public", true);
+        const publicPhones = new Map((contacts || []).map(item => [item.product_id, item.phone]));
+        allProducts = allProducts.map(product => ({ ...product, publicPhone: publicPhones.get(product.id) || null }));
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById("productGrid");
+        const query = document.getElementById("search").value.trim().toLowerCase();
+        const filtered = allProducts.filter(product => {
+            const matches = [product.name, product.description, product.category, product.seller_location]
+                .some(value => String(value || "").toLowerCase().includes(query));
+            return matches && categoryMatches(product.category, activeCategory);
+        });
+
+        grid.innerHTML = "";
+        if (!filtered.length) {
+            document.getElementById("noResults").classList.remove("hidden");
+            document.getElementById("noResults").textContent = allProducts.length === 0
+                ? "No approved products have been added yet. Sellers can submit products using the Seller Account section."
+                : "No products found.";
+            return;
+        }
+        document.getElementById("noResults").classList.add("hidden");
+
+        filtered.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "product bg-white rounded-xl shadow-sm overflow-hidden";
+            const image = product.image_url ? escapeHTML(product.image_url) : "https://placehold.co/600x450?text=OTI+STORE";
+            const name = escapeHTML(product.name);
+            const description = escapeHTML(product.description || "");
+            const category = escapeHTML(product.category || "General");
+            const location = escapeHTML(product.seller_location || "Location not provided");
+            const outOfStock = Number(product.stock) <= 0;
+            const phone = product.publicPhone ? String(product.publicPhone).replace(/[^\d+]/g, "") : "";
+            const contact = phone
+                ? `<a target="_blank" rel="noopener noreferrer" href="https://wa.me/${phone.replace(/^\+/, "")}" class="block text-center bg-green-600 text-white w-full py-3 rounded-lg mt-3 font-bold">Contact Seller on WhatsApp</a>`
+                : "";
+
+            card.innerHTML = `
+                <img src="${image}" class="w-full h-44 object-cover" alt="${name}"
+                     onerror="this.onerror=null;this.src='https://placehold.co/600x450?text=OTI+STORE';">
+                <div class="p-4">
+                    <p class="text-xs text-blue-600 font-bold uppercase">${category}</p>
+                    <h3 class="font-bold mt-2">${name}</h3>
+                    ${description ? `<p class="text-gray-500 text-sm mt-2">${description}</p>` : ""}
+                    <p class="text-orange-600 font-black mt-3">${formatNaira(product.price)}</p>
+                    <p class="text-xs text-gray-500 mt-2">📍 ${location}</p>
+                    <p class="text-xs ${outOfStock ? "text-red-600" : "text-green-700"} mt-1">${outOfStock ? "Out of stock" : "In stock"}</p>
+                    <button class="add-cart-btn bg-blue-700 text-white w-full py-3 rounded-lg mt-4 hover:bg-blue-800 disabled:opacity-50"
+                            ${outOfStock ? "disabled" : ""}>${outOfStock ? "Unavailable" : "Add to Cart"}</button>
+                    <button class="chat-seller-btn border border-blue-700 text-blue-700 w-full py-3 rounded-lg mt-2 font-bold hover:bg-blue-50">Chat with Seller</button>
+                    ${contact}
+                </div>`;
+
+            if (!outOfStock) {
+                card.querySelector(".add-cart-btn").addEventListener("click", () =>
+                    addToCart(product.id, product.name, Number(product.price), Number(product.stock))
+                );
+            }
+            card.querySelector(".chat-seller-btn").addEventListener("click", () =>
+                startProductChat(product.id, product.seller_id)
+            );
+            grid.appendChild(card);
+        });
+    }
+
+    async function sellerSignUp() {
+        const email = document.getElementById("sellerEmail").value.trim();
+        const password = document.getElementById("sellerPassword").value;
+        if (!email || password.length < 8) return showSellerMessage("Enter a valid email and a password with at least 8 characters.", true);
+
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) return showSellerMessage(error.message, true);
+
+        if (data.session) {
+            currentSeller = data.user;
+            await updateSellerUI();
+            showSellerMessage("Your seller account has been created. You can now submit a product.");
+        } else {
+            showSellerMessage("Account created. Check your email for a confirmation link, then sign in.");
+        }
+    }
+
+    async function sellerGoogleSignIn() {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: window.location.origin }
+        });
+        if (error) showSellerMessage("Google sign-in could not start: " + error.message, true);
+    }
+
+    async function sellerSignIn() {
+        const email = document.getElementById("sellerEmail").value.trim();
+        const password = document.getElementById("sellerPassword").value;
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) return showSellerMessage(error.message, true);
+        currentSeller = data.user;
+        await updateSellerUI();
+        showSellerMessage("You are signed in. You can now submit a product.");
+    }
+
+    async function sellerSignOut() {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) return showSellerMessage(error.message, true);
+        currentSeller = null;
+        await updateSellerUI();
+        showSellerMessage("You have signed out.");
+    }
+
+    function showSellerMessage(message, isError = false) {
+        const el = document.getElementById("sellerMessage");
+        el.textContent = message;
+        el.className = "text-sm mt-4 " + (isError ? "text-red-600" : "text-green-700");
+    }
+
+    async function updateSellerUI() {
+        const { data } = await supabaseClient.auth.getSession();
+        currentSeller = data.session?.user || null;
+        document.getElementById("sellerSignedOut").classList.toggle("hidden", !!currentSeller);
+        document.getElementById("sellerSignedIn").classList.toggle("hidden", !currentSeller);
+        document.getElementById("accountButton").textContent = currentSeller ? "My Seller Account" : "Seller Account";
+        document.getElementById("googleHeaderButton").textContent = currentSeller ? "Google account connected" : "G  Google Login";
+        document.getElementById("otiAdminPanel").classList.add("hidden");
+        if (currentSeller) {
+            document.getElementById("sellerEmailLabel").textContent = currentSeller.email || "Signed-in seller";
+            await loadMyListings();
+            await checkOtiAdmin();
+        }
+    }
+
+    async function checkOtiAdmin() {
+        const { data, error } = await supabaseClient
+            .from("oti_admins")
+            .select("user_id")
+            .eq("user_id", currentSeller.id)
+            .maybeSingle();
+        if (error || !data) return;
+        document.getElementById("otiAdminPanel").classList.remove("hidden");
+        await loadAdminProducts();
+    }
+
+    async function loadAdminProducts() {
+        const target = document.getElementById("adminProducts");
+        const { data, error } = await supabaseClient
+            .from("products")
+            .select("id, name, price, status, is_active, seller_location")
+            .order("created_at", { ascending: false });
+        if (error) {
+            target.textContent = "Could not load products: " + error.message;
+            return;
+        }
+        if (!data?.length) {
+            target.textContent = "There are no product listings yet.";
+            return;
+        }
+        target.innerHTML = data.map(item => `
+            <div class="border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div><p class="font-bold">${escapeHTML(item.name)}</p>
+                <p class="text-sm text-gray-600">${formatNaira(item.price)} · ${escapeHTML(item.seller_location || "Location not supplied")}</p>
+                <p class="text-xs mt-1">Status: ${escapeHTML(item.status)} ${item.is_active ? "(visible)" : "(hidden)"}</p></div>
+                ${item.is_active ? `<button onclick="removeOtiProduct(${Number(item.id)})" class="bg-red-600 text-white rounded-lg px-4 py-2 font-semibold">Remove listing</button>` : `<span class="text-sm text-gray-500">Already hidden</span>`}
+            </div>`).join("");
+    }
+
+    async function removeOtiProduct(productId) {
+        if (!currentSeller || !confirm("Remove this product from the public shop?")) return;
+        const { error } = await supabaseClient
+            .from("products")
+            .update({ status: "rejected", is_active: false })
+            .eq("id", productId);
+        if (error) {
+            alert("Could not remove this listing: " + error.message);
+            return;
+        }
+        alert("The product has been removed from the public shop.");
+        await loadAdminProducts();
+        await loadProducts();
+    }
+
+    function openSellerPortal() {
+        document.getElementById("sellerPortal").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function loadMyListings() {
+        if (!currentSeller) return;
+        const target = document.getElementById("myListings");
+        const { data, error } = await supabaseClient
+            .from("products")
+            .select("id, name, price, status, is_active, created_at")
+            .eq("seller_id", currentSeller.id)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            target.textContent = "Could not load your submissions: " + error.message;
+            return;
+        }
+        if (!data?.length) {
+            target.textContent = "You have not submitted any products yet.";
+            return;
+        }
+        target.innerHTML = data.map(item => `
+            <div class="border rounded-lg p-3 flex justify-between gap-3">
+                <div><p class="font-bold text-gray-900">${escapeHTML(item.name)}</p><p>${formatNaira(item.price)}</p></div>
+                <span class="font-semibold ${item.status === "approved" ? "text-green-700" : item.status === "rejected" ? "text-red-600" : "text-orange-600"}">${escapeHTML(item.status)}</span>
+            </div>`).join("");
+    }
+
+    async function submitProduct(event) {
+        event.preventDefault();
+        if (!currentSeller) return showSellerMessage("Please sign in first.", true);
+
+        const file = document.getElementById("listingImage").files[0];
+        const allowed = ["image/jpeg", "image/png", "image/webp"];
+        if (!file || !allowed.includes(file.type) || file.size > 5 * 1024 * 1024) {
+            return showSellerMessage("Choose a JPG, PNG or WebP image smaller than 5 MB.", true);
+        }
+
+        const button = document.getElementById("submitListingButton");
+        button.disabled = true;
+        button.textContent = "Uploading product...";
+
+        try {
+            const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+            const filePath = `${currentSeller.id}/${crypto.randomUUID()}.${extension}`;
+            const { error: uploadError } = await supabaseClient.storage
+                .from("oti-product-images")
+                .upload(filePath, file, { contentType: file.type, upsert: false });
+            if (uploadError) throw uploadError;
+
+            const { data: imageData } = supabaseClient.storage
+                .from("oti-product-images")
+                .getPublicUrl(filePath);
+
+            const productPayload = {
+                seller_id: currentSeller.id,
+                name: document.getElementById("listingName").value.trim(),
+                description: document.getElementById("listingDescription").value.trim(),
+                price: Number(document.getElementById("listingPrice").value),
+                category: document.getElementById("listingCategory").value,
+                stock: Number(document.getElementById("listingStock").value),
+                image_url: imageData.publicUrl,
+                seller_location: document.getElementById("listingLocation").value.trim(),
+                status: "approved",
+                is_active: true
+            };
+
+            const { data: product, error: insertError } = await supabaseClient
+                .from("products")
+                .insert(productPayload)
+                .select("id")
+                .single();
+            if (insertError) throw insertError;
+
+            const { error: contactError } = await supabaseClient
+                .from("product_contacts")
+                .insert({
+                    product_id: product.id,
+                    seller_id: currentSeller.id,
+                    phone: document.getElementById("listingPhone").value.trim(),
+                    contact_public: document.getElementById("showPhone").checked
+                });
+            if (contactError) throw contactError;
+
+            document.getElementById("productForm").reset();
+            document.getElementById("listingStock").value = "1";
+            showSellerMessage("Product published successfully! It is now visible in the shop.");
+            await loadMyListings();
+            await loadProducts();
+        } catch (error) {
+            console.error(error);
+            showSellerMessage("Could not submit your product: " + (error.message || "Please try again."), true);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Publish Product";
+        }
+    }
+
+    function setChatStatus(message, isError = false) {
+        const el = document.getElementById("chatStatus");
+        el.textContent = message || "";
+        el.className = "text-xs px-4 pb-3 " + (isError ? "text-red-600" : "text-gray-500");
+    }
+
+    function openMessages() {
+        document.getElementById("messagesSection").classList.remove("hidden");
+        document.getElementById("messagesSection").scrollIntoView({ behavior: "smooth" });
+        loadConversations();
+    }
+
+    function closeMessages() {
+        document.getElementById("messagesSection").classList.add("hidden");
+        if (activeMessageChannel) {
+            supabaseClient.removeChannel(activeMessageChannel);
+            activeMessageChannel = null;
+        }
+    }
+
+    async function startProductChat(productId, sellerId) {
+        if (!currentSeller) {
+            showSellerMessage("Please sign in before messaging a seller.", true);
+            openSellerPortal();
+            return;
+        }
+        if (!sellerId) return alert("This listing does not have a seller account attached.");
+        if (currentSeller.id === sellerId) return alert("You cannot start a conversation with yourself.");
+
+        setChatStatus("Opening your private conversation...");
+        try {
+            let { data: conversation, error } = await supabaseClient
+                .from("conversations")
+                .select("id, product_id, buyer_id, seller_id, last_message_at")
+                .eq("product_id", productId)
+                .eq("buyer_id", currentSeller.id)
+                .maybeSingle();
+            if (error) throw error;
+
+            if (!conversation) {
+                const created = await supabaseClient
+                    .from("conversations")
+                    .insert({ product_id: productId, buyer_id: currentSeller.id, seller_id: sellerId })
+                    .select("id, product_id, buyer_id, seller_id, last_message_at")
+                    .single();
+                if (created.error) {
+                    // If two clicks created the same buyer/product chat at once, fetch the existing one.
+                    const retry = await supabaseClient
+                        .from("conversations")
+                        .select("id, product_id, buyer_id, seller_id, last_message_at")
+                        .eq("product_id", productId)
+                        .eq("buyer_id", currentSeller.id)
+                        .maybeSingle();
+                    if (retry.error || !retry.data) throw created.error;
+                    conversation = retry.data;
+                } else conversation = created.data;
+            }
+            document.getElementById("messagesSection").classList.remove("hidden");
+            await loadConversations();
+            await openConversation(conversation.id);
+            document.getElementById("messagesSection").scrollIntoView({ behavior: "smooth" });
+        } catch (error) {
+            console.error(error);
+            setChatStatus("Could not open chat: " + error.message, true);
+            openMessages();
+        }
+    }
+
+    async function loadConversations() {
+        const list = document.getElementById("conversationList");
+        if (!currentSeller) {
+            list.textContent = "Sign in to view your private conversations.";
+            return;
+        }
+        list.textContent = "Loading conversations...";
+        const { data, error } = await supabaseClient
+            .from("conversations")
+            .select("id, product_id, buyer_id, seller_id, last_message_at")
+            .or(`buyer_id.eq.${currentSeller.id},seller_id.eq.${currentSeller.id}`)
+            .order("last_message_at", { ascending: false });
+        if (error) {
+            list.textContent = "Could not load conversations: " + error.message;
+            return;
+        }
+        userConversations = data || [];
+        if (!userConversations.length) {
+            list.innerHTML = '<p class="text-gray-500">No conversations yet. Choose “Chat with Seller” on a product to start one.</p>';
+            return;
+        }
+        const ids = [...new Set(userConversations.map(item => item.product_id))];
+        const { data: products, error: productError } = await supabaseClient
+            .from("products").select("id, name").in("id", ids);
+        if (productError) console.warn("Could not load chat product names:", productError.message);
+        const names = new Map((products || []).map(item => [item.id, item.name]));
+        list.innerHTML = userConversations.map(item => {
+            const role = item.buyer_id === currentSeller.id ? "You contacted the seller" : "Buyer contacted you";
+            const selected = item.id === activeConversationId;
+            return `<button type="button" data-conversation="${Number(item.id)}" class="w-full text-left border rounded-lg p-3 hover:bg-blue-50 ${selected ? "border-blue-600 bg-blue-50" : ""}">
+                <span class="block font-bold text-gray-900">${escapeHTML(names.get(item.product_id) || "Product conversation")}</span>
+                <span class="block text-xs text-gray-500 mt-1">${role}</span>
+            </button>`;
+        }).join("");
+        list.querySelectorAll("button[data-conversation]").forEach(button => {
+            button.addEventListener("click", () => openConversation(Number(button.dataset.conversation)));
+        });
+    }
+
+    async function openConversation(conversationId) {
+        const conversation = userConversations.find(item => item.id === conversationId);
+        if (!conversation || !currentSeller) return;
+        activeConversationId = conversationId;
+        const product = allProducts.find(item => item.id === conversation.product_id);
+        document.getElementById("chatHeading").textContent = product?.name || "Private product conversation";
+        document.getElementById("chatInput").disabled = false;
+        document.getElementById("chatSendButton").disabled = false;
+        await loadConversationMessages();
+        await loadConversations();
+        if (activeMessageChannel) supabaseClient.removeChannel(activeMessageChannel);
+        activeMessageChannel = supabaseClient
+            .channel("oti-chat-" + conversationId)
+            .on("postgres_changes", {
+                event: "INSERT", schema: "public", table: "messages",
+                filter: "conversation_id=eq." + conversationId
+            }, () => loadConversationMessages())
+            .subscribe();
+    }
+
+    async function loadConversationMessages() {
+        if (!activeConversationId) return;
+        const area = document.getElementById("chatMessages");
+        const { data, error } = await supabaseClient
+            .from("messages")
+            .select("id, sender_id, body, created_at")
+            .eq("conversation_id", activeConversationId)
+            .order("created_at", { ascending: true });
+        if (error) {
+            area.textContent = "Messages could not load: " + error.message;
+            return;
+        }
+        if (!data?.length) {
+            area.innerHTML = '<p class="text-gray-500 text-sm">No messages yet. Send the first message.</p>';
+            return;
+        }
+        area.innerHTML = data.map(message => {
+            const mine = message.sender_id === currentSeller.id;
+            const time = new Date(message.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+            return `<div class="flex ${mine ? "justify-end" : "justify-start"}">
+                <div class="max-w-[85%] rounded-2xl px-4 py-3 ${mine ? "bg-blue-700 text-white" : "bg-gray-100 text-gray-900"}">
+                    <p class="text-xs font-bold mb-1">${mine ? "You" : "Other participant"}</p>
+                    <p class="text-sm whitespace-pre-wrap break-words">${escapeHTML(message.body)}</p>
+                    <p class="text-[10px] mt-2 ${mine ? "text-blue-100" : "text-gray-500"}">${escapeHTML(time)}</p>
+                </div>
+            </div>`;
+        }).join("");
+        area.scrollTop = area.scrollHeight;
+    }
+
+    async function sendChatMessage(event) {
+        event.preventDefault();
+        if (!currentSeller || !activeConversationId) return setChatStatus("Choose a conversation first.", true);
+        const input = document.getElementById("chatInput");
+        const body = input.value.trim();
+        if (!body) return;
+        if (body.length > 4000) return setChatStatus("Messages must be 4,000 characters or fewer.", true);
+        const button = document.getElementById("chatSendButton");
+        button.disabled = true;
+        try {
+            const { error } = await supabaseClient.from("messages").insert({
+                conversation_id: activeConversationId, sender_id: currentSeller.id, body
+            });
+            if (error) throw error;
+            input.value = "";
+            setChatStatus("Message sent.");
+            await loadConversationMessages();
+            await loadConversations();
+        } catch (error) {
+            setChatStatus("Message could not be sent: " + error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    function addToCart(id, name, price, stock) {
+        const item = cart.find(product => product.id === id);
+        if (item) {
+            if (item.quantity >= stock) return alert("You have added all currently available stock of this product.");
+            item.quantity++;
+        } else cart.push({ id, name, price, quantity: 1, stock });
+        updateCart();
+        alert(name + " added to cart!");
+    }
+
+    function updateCart() {
+        document.getElementById("cartCount").textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const items = document.getElementById("cartItems");
+        items.innerHTML = "";
+        cart.forEach((item, index) => {
+            const row = document.createElement("div");
+            row.className = "flex justify-between items-center gap-3 border-b pb-3";
+            row.innerHTML = `<div><p class="font-bold">${escapeHTML(item.name)}</p><p class="text-gray-500">${formatNaira(item.price)} × ${item.quantity}</p></div><button class="text-red-500 font-bold">Remove</button>`;
+            row.querySelector("button").addEventListener("click", () => removeItem(index));
+            items.appendChild(row);
+        });
+        document.getElementById("cartTotal").textContent = formatNaira(cart.reduce((sum, item) => sum + item.price * item.quantity, 0));
+    }
+
+    function removeItem(index) { cart.splice(index, 1); updateCart(); }
+    function showCart() { document.getElementById("cartModal").classList.toggle("hidden"); }
+    function checkout() {
+        if (!cart.length) return alert("Your cart is empty!");
+        alert("Your cart is working, but online payment has not been connected yet.");
+    }
+    function searchProducts() { activeCategory = ""; renderProducts(); }
+    function filterCategory(category) {
+        activeCategory = category;
+        document.getElementById("search").value = "";
+        renderProducts();
+        document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+    }
+    function toggleMenu() { document.getElementById("mobileMenu").classList.toggle("hidden"); }
+    function subscribe(event) {
+        event.preventDefault();
+        alert("The newsletter form is not connected yet. Thank you for your interest!");
+        document.getElementById("email").value = "";
+    }
+
+    document.getElementById("productForm").addEventListener("submit", submitProduct);
+    document.getElementById("chatForm").addEventListener("submit", sendChatMessage);
+    document.addEventListener("DOMContentLoaded", async () => {
+        await loadProducts();
+        await updateSellerUI();
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            currentSeller = session?.user || null;
+            updateSellerUI();
+            if (!currentSeller) {
+                activeConversationId = null;
+                userConversations = [];
+                document.getElementById("conversationList").textContent = "Sign in to see your private messages.";
+                document.getElementById("chatMessages").innerHTML = '<p class="text-gray-500 text-sm">Sign in to view private messages.</p>';
+                document.getElementById("chatInput").disabled = true;
+                document.getElementById("chatSendButton").disabled = true;
+                if (activeMessageChannel) supabaseClient.removeChannel(activeMessageChannel);
+                activeMessageChannel = null;
+            } else if (!document.getElementById("messagesSection").classList.contains("hidden")) {
+                loadConversations();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
